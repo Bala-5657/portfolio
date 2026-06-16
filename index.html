@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none';">
 <title>~/bala-portfolio</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
@@ -18,219 +17,150 @@
     --accent:#ffb000;
     --error:#ff5555;
     --border:#173017;
+    --blue:#55aaff;
   }
 
   *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--fg); font-family:'JetBrains Mono',monospace; height:100%; }
 
-  html,body{
-    margin:0;
-    padding:0;
-    background:var(--bg);
-    color:var(--fg);
-    font-family:'JetBrains Mono', monospace;
-    height:100%;
-  }
-
-  /* CRT scanline + flicker overlay */
   .crt::before{
-    content:"";
-    position:fixed;
-    top:0; left:0; right:0; bottom:0;
-    background:repeating-linear-gradient(
-      to bottom,
-      rgba(255,255,255,0.025) 0px,
-      rgba(255,255,255,0.025) 1px,
-      transparent 1px,
-      transparent 3px
-    );
-    pointer-events:none;
-    z-index:50;
-    mix-blend-mode:overlay;
+    content:""; position:fixed; top:0; left:0; right:0; bottom:0;
+    background:repeating-linear-gradient(to bottom,rgba(255,255,255,0.018) 0px,rgba(255,255,255,0.018) 1px,transparent 1px,transparent 3px);
+    pointer-events:none; z-index:50; mix-blend-mode:overlay;
   }
-
   .crt::after{
-    content:"";
-    position:fixed;
-    top:0; left:0; right:0; bottom:0;
-    background:radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,0.45) 100%);
-    pointer-events:none;
-    z-index:51;
+    content:""; position:fixed; top:0; left:0; right:0; bottom:0;
+    background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,0.5) 100%);
+    pointer-events:none; z-index:51;
   }
+  @keyframes flicker{ 0%,100%{opacity:1} 91%{opacity:1} 92%{opacity:0.93} 93%{opacity:1} }
+  .crt{ animation:flicker 8s infinite; }
 
-  @keyframes flicker{
-    0%,100%{ opacity:1; }
-    92%{ opacity:1; }
-    93%{ opacity:0.94; }
-    94%{ opacity:1; }
-  }
-
-  .crt{
-    animation:flicker 6s infinite;
-  }
-
-  /* layout */
-  .wrap{
-    max-width:900px;
-    margin:0 auto;
-    padding:28px 18px 120px;
-    min-height:100%;
-  }
+  .wrap{ max-width:920px; margin:0 auto; padding:28px 18px 140px; min-height:100%; }
 
   .topbar{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    border:1px solid var(--border);
-    border-radius:6px 6px 0 0;
-    padding:8px 14px;
-    background:var(--panel);
-    font-size:12px;
-    color:var(--fg-dim);
+    display:flex; align-items:center; gap:10px;
+    border:1px solid var(--border); border-radius:6px 6px 0 0;
+    padding:8px 14px; background:var(--panel);
+    font-size:12px; color:var(--fg-dim); user-select:none;
   }
-
   .dot{ width:11px; height:11px; border-radius:50%; display:inline-block; }
-  .dot.red{ background:#ff5f56; }
-  .dot.yellow{ background:#ffbd2e; }
-  .dot.green{ background:#27c93f; }
-
-  .titlebar-text{
-    margin-left:8px;
-    letter-spacing:1px;
-  }
+  .dot.red{ background:#ff5f56; } .dot.yellow{ background:#ffbd2e; } .dot.green{ background:#27c93f; }
+  .titlebar-text{ margin-left:8px; letter-spacing:1px; }
 
   .screen{
-    border:1px solid var(--border);
-    border-top:none;
-    border-radius:0 0 6px 6px;
-    background:var(--panel);
-    padding:20px;
-    min-height:520px;
-    box-shadow: 0 0 40px rgba(51,255,51,0.05) inset, 0 0 60px rgba(0,0,0,0.6);
-    font-size:14px;
-    line-height:1.65;
+    border:1px solid var(--border); border-top:none; border-radius:0 0 6px 6px;
+    background:var(--panel); padding:20px; min-height:520px;
+    box-shadow:0 0 40px rgba(51,255,51,0.05) inset, 0 0 60px rgba(0,0,0,0.6);
+    font-size:14px; line-height:1.7;
   }
+  .screen,.screen *{ text-shadow:0 0 1px rgba(51,255,51,0.35),0 0 6px rgba(51,255,51,0.12); }
 
-  .screen, .screen *{
-    text-shadow: 0 0 1px rgba(51,255,51,0.35), 0 0 6px rgba(51,255,51,0.12);
+  @keyframes glitch{
+    0%,100%{transform:none;opacity:1} 7%{transform:skewX(-4deg) translateX(2px);opacity:0.85}
+    10%{transform:none;opacity:1} 30%{transform:skewX(2deg) translateX(-1px)} 35%{transform:none}
   }
+  .ascii{ color:var(--fg-bright); font-size:11px; line-height:1.15; white-space:pre; margin:0 0 14px; overflow-x:auto; animation:glitch 7s infinite; }
 
-  .ascii{
-    color:var(--fg-bright);
-    font-size:11px;
-    line-height:1.15;
-    white-space:pre;
-    margin:0 0 14px 0;
-    overflow-x:auto;
-  }
-
-  .line{ margin:0; white-space:pre-wrap; word-break:break-word; }
-  .dim{ color:var(--fg-dim); }
-  .bright{ color:var(--fg-bright); }
-  .accent{ color:var(--accent); }
-  .err{ color:var(--error); }
+  .line{ margin:0 0 2px; white-space:pre-wrap; word-break:break-word; }
+  .dim{ color:var(--fg-dim); } .bright{ color:var(--fg-bright); } .accent{ color:var(--accent); } .err{ color:var(--error); }
 
   a{ color:var(--accent); text-decoration:none; border-bottom:1px dashed var(--accent); }
   a:hover{ color:var(--fg-bright); border-color:var(--fg-bright); }
 
-  .section-title{
-    color:var(--accent);
-    margin:18px 0 6px 0;
-    font-weight:700;
-  }
-
-  .proj{
-    border-left:2px solid var(--fg-dim);
-    padding-left:12px;
-    margin:10px 0 16px 0;
-  }
+  .proj{ border-left:2px solid var(--fg-dim); padding-left:12px; margin:10px 0 18px; }
   .proj-name{ color:var(--fg-bright); font-weight:700; }
-  .proj-tech{ color:var(--fg-dim); font-size:12px; }
+  .proj-tech{ color:var(--fg-dim); font-size:12px; margin-top:4px; }
 
-  .skill-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(160px,1fr));
-    gap:6px 18px;
-    margin:8px 0 4px 0;
+  .skill-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px 24px; margin:8px 0 4px; }
+  .skill-row{ display:flex; justify-content:space-between; gap:10px; font-size:13px; }
+  .skill-bar{ flex:1; height:7px; background:#0a1a0a; border:1px solid var(--border); margin:5px 0; position:relative; overflow:hidden; }
+  .skill-bar>span{ display:block; height:100%; background:linear-gradient(90deg,var(--fg-dim),var(--fg)); width:0; transition:width 0.9s ease; }
+
+  .connect-card{
+    border:1px solid var(--accent); border-radius:6px;
+    padding:16px 20px; margin:12px 0;
+    background:rgba(255,176,0,0.04);
+    display:flex; flex-direction:column; gap:10px;
   }
-  .skill-row{ display:flex; justify-content:space-between; gap:10px; }
-  .skill-bar{
-    flex:1;
-    height:8px;
-    background:#0a1a0a;
-    border:1px solid var(--border);
-    margin:6px 0;
-    position:relative;
-    overflow:hidden;
+  .connect-title{ color:var(--accent); font-weight:700; font-size:15px; letter-spacing:1px; }
+  .connect-links{ display:flex; flex-wrap:wrap; gap:12px; }
+  .connect-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    border:1px solid var(--fg-dim); border-radius:4px;
+    padding:6px 14px; color:var(--fg-bright); font-family:inherit;
+    font-size:13px; text-decoration:none; border-bottom:none;
+    transition:all 0.2s; background:transparent;
   }
-  .skill-bar > span{
-    display:block;
-    height:100%;
-    background:linear-gradient(90deg, var(--fg-dim), var(--fg));
+  .connect-btn:hover{ border-color:var(--accent); color:var(--accent); background:rgba(255,176,0,0.07); }
+  .connect-note{ color:var(--fg-dim); font-size:12px; }
+
+  .contact-form{ border:1px solid var(--border); border-radius:4px; padding:14px 16px; margin:12px 0; background:#0a110a; }
+  .cf-row{ margin:8px 0; display:flex; flex-direction:column; gap:4px; }
+  .cf-label{ color:var(--fg-dim); font-size:12px; }
+  .cf-input,.cf-textarea{ background:#060e06; border:1px solid var(--border); color:var(--fg-bright); font-family:inherit; font-size:13px; padding:6px 10px; border-radius:3px; outline:none; width:100%; transition:border-color 0.2s; }
+  .cf-input:focus,.cf-textarea:focus{ border-color:var(--fg-dim); }
+  .cf-textarea{ resize:vertical; min-height:80px; }
+  .cf-btn{ background:transparent; border:1px solid var(--fg); color:var(--fg); font-family:inherit; font-size:13px; padding:6px 20px; border-radius:3px; cursor:pointer; margin-top:8px; transition:all 0.2s; }
+  .cf-btn:hover{ background:var(--fg); color:var(--bg); }
+  .cf-status{ font-size:12px; margin-top:6px; }
+
+  .matrix-char{ color:var(--fg-dim); }
+  .matrix-revealed{ color:inherit; }
+
+  .input-row{ display:flex; align-items:center; gap:0; margin-top:12px; }
+  .prompt-label{ color:var(--accent); white-space:nowrap; flex-shrink:0; padding-right:8px; }
+  .input-wrap{ position:relative; flex:1; display:flex; align-items:center; }
+  .cmd-input{ width:100%; background:transparent; border:none; outline:none; color:var(--fg-bright); font-family:inherit; font-size:14px; caret-color:transparent; padding:0; margin:0; }
+  .fake-cursor{ display:inline-block; width:8px; height:1em; background:var(--fg); animation:blink 1s steps(1) infinite; vertical-align:text-bottom; flex-shrink:0; margin-left:1px; position:absolute; pointer-events:none; top:50%; transform:translateY(-50%); }
+  @keyframes blink{ 50%{opacity:0} }
+  @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+
+  .hint{ color:var(--fg-dim); font-size:12px; margin-top:14px; }
+
+  .mx-pending{ color:var(--fg); }
+  .mx-revealed{ color:inherit; animation:mxSettle .35s ease-out; }
+  @keyframes mxSettle{ 0%{ text-shadow:0 0 10px var(--fg-bright),0 0 2px var(--fg-bright); } 100%{ text-shadow:0 0 1px rgba(51,255,51,0.35),0 0 6px rgba(51,255,51,0.12); } }
+
+  .float-connect{
+    position:fixed; bottom:20px; right:20px; z-index:70;
+    display:flex; align-items:center; gap:8px;
+    background:var(--panel); border:1px solid var(--accent); border-radius:30px;
+    padding:9px 16px 9px 12px; color:var(--fg-bright); font-size:12.5px; letter-spacing:.5px;
+    text-decoration:none; border-bottom:1px solid var(--accent);
+    box-shadow:0 4px 18px rgba(0,0,0,0.5);
+    opacity:0; transform:translateY(12px); animation:fcIn .5s ease forwards; animation-delay:2.8s;
+    transition:border-color .2s,color .2s,box-shadow .2s;
+  }
+  .float-connect:hover{ color:var(--accent); border-color:var(--fg-bright); box-shadow:0 0 0 6px rgba(255,176,0,0.08),0 4px 18px rgba(0,0,0,0.5); }
+  .fc-dot{ width:8px;height:8px;border-radius:50%; background:var(--accent); flex-shrink:0; animation:fcPulse 2.2s infinite; }
+  @keyframes fcPulse{ 0%{box-shadow:0 0 0 0 rgba(255,176,0,0.5);} 70%{box-shadow:0 0 0 8px rgba(255,176,0,0);} 100%{box-shadow:0 0 0 0 rgba(255,176,0,0);} }
+  @keyframes fcIn{ to{opacity:1; transform:translateY(0);} }
+
+  .fc-bubble{ position:fixed; bottom:58px; right:20px; z-index:70; background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:7px 12px; font-size:11.5px; color:var(--fg-bright); opacity:0; animation:bubbleIn .4s ease forwards, bubbleOut .4s ease forwards 4.2s; }
+  @keyframes bubbleIn{ to{opacity:1;} }
+  @keyframes bubbleOut{ to{opacity:0;} }
+
+  .matrix-rain{ position:fixed; inset:0; z-index:80; pointer-events:none; opacity:0; transition:opacity .4s ease; }
+
+  @media(prefers-reduced-motion:reduce){
+    .crt{ animation:none; }
+    .ascii{ animation:none; }
+    .float-connect{ animation:none; opacity:1; transform:none; }
+    .fc-dot{ animation:none; }
+    .mx-revealed{ animation:none; }
   }
 
-  /* input line */
-  .input-row{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    margin-top:10px;
-  }
-  .prompt-label{ color:var(--accent); white-space:nowrap; }
-  .cmd-input{
-    flex:1;
-    background:transparent;
-    border:none;
-    outline:none;
-    color:var(--fg-bright);
-    font-family:inherit;
-    font-size:14px;
-    caret-color:var(--fg);
-  }
-
-  .cursor{
-    display:inline-block;
-    width:8px;
-    height:14px;
-    background:var(--fg);
-    margin-left:2px;
-    animation:blink 1s steps(1) infinite;
-    vertical-align:middle;
-  }
-  @keyframes blink{ 50%{ opacity:0; } }
-
-  .hint{
-    color:var(--fg-dim);
-    font-size:12px;
-    margin-top:14px;
-  }
-
-  .badge{
-    display:inline-block;
-    border:1px solid var(--fg-dim);
-    color:var(--fg-dim);
-    padding:1px 6px;
-    border-radius:3px;
-    font-size:11px;
-    margin-right:4px;
-  }
-
-  @media (max-width:560px){
-    .ascii{ font-size:8px; }
-    .screen{ font-size:13px; padding:14px; }
-    .skill-grid{ grid-template-columns:1fr; }
-  }
+  @media(max-width:560px){ .ascii{font-size:7px;} .screen{font-size:13px;padding:12px;} .skill-grid{grid-template-columns:1fr;} .float-connect{bottom:14px;right:14px;font-size:11px;padding:7px 12px;} .fc-bubble{bottom:50px;right:14px;} }
 </style>
 </head>
 <body class="crt">
 <div class="wrap">
-
   <div class="topbar">
-    <span class="dot red"></span>
-    <span class="dot yellow"></span>
-    <span class="dot green"></span>
-    <span class="titlebar-text">bala@security:~</span>
+    <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+    <span class="titlebar-text">bala@security:~ — bash</span>
+    <span class="dim" id="uptime" style="margin-left:auto;">uptime 00:00</span>
   </div>
-
   <div class="screen" id="screen">
     <pre class="ascii">
  ██╗  ██╗███████╗██╗     ██╗      ██████╗
@@ -240,103 +170,94 @@
  ██║  ██║███████╗███████╗███████╗╚██████╔╝
  ╚═╝  ╚═╝╚══════╝╚══════╝╚══════╝ ╚═════╝
     </pre>
-    <p class="line">SYSTEM ONLINE. Connection established.</p>
-    <p class="line dim">Type <span class="accent">help</span> to list available commands.</p>
+    <div id="boot-sequence"></div>
     <div id="output"></div>
-
-    <div class="input-row">
-      <span class="prompt-label">bala@security:~$</span>
-      <input id="cmd" class="cmd-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" autofocus />
-      <span class="cursor"></span>
+    <div class="input-row" id="input-area" style="display:none">
+      <span class="prompt-label">bala@security:~$&nbsp;</span>
+      <div class="input-wrap">
+        <input id="cmd" class="cmd-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200"/>
+        <span class="fake-cursor" id="fakeCursor"></span>
+      </div>
     </div>
   </div>
-
-  <p class="hint">Try: <span class="accent">about</span> · <span class="accent">experience</span> · <span class="accent">projects</span> · <span class="accent">skills</span> · <span class="accent">certifications</span> · <span class="accent">education</span> · <span class="accent">contact</span> · <span class="accent">clear</span></p>
+  <p class="hint">Try: <span class="accent">about</span> · <span class="accent">build</span> · <span class="accent">journey</span> · <span class="accent">stack</span> · <span class="accent">connect</span> · <span class="accent">message</span> · <span class="accent">clear</span> <span class="dim">— plus a few you'll have to find yourself.</span></p>
 </div>
 
+<a id="floatConnect" class="float-connect" href="https://www.linkedin.com/in/balavignesh-sridhar/" target="_blank" rel="noopener noreferrer" title="Open LinkedIn">
+  <span class="fc-dot"></span><span>let's connect</span>
+</a>
+
 <script>
-/* ============== EDIT YOUR DATA HERE ============== */
 const DATA = {
   name: "BALAVIGNESH S",
-  role: "Cyber Security Researcher",
+  role: "Cybersecurity Researcher & Builder",
   location: "Chennai, India",
   about: [
-    "Cyber security researcher focused on vulnerability assessment, security monitoring, and web application testing.",
-    "Hands-on with identifying and validating OWASP Top 10 risks and supporting remediation efforts.",
-    "Comfortable analyzing security alerts, network traffic, and system configurations to strengthen security posture.",
-    "Strong foundation in networking and cloud security concepts, sharpened through labs and CTF challenges."
+    "Most people lock their door and call it a day. I want to know exactly how someone picks that lock, clones the key, and walks in wearing a delivery uniform — then go fix it before they try.",
+    "That's basically my whole personality. Give me a system and I'll poke at it until it tells me its secrets: the open port nobody remembers opening, the CVE that slid through patch Tuesday, the login form that trusts a little too much.",
+    "I'm not big on titles, but if you need one: cybersecurity researcher who'd rather build the tool that finds the problem than write another slide about best practices.",
+    "Right now I'm at Necurity Solutions, running VAPT engagements and making sure attackers have a genuinely bad day. Before that — a stint inside Palo Alto Networks' SOC, an OSINT platform built for an actual cybercrime unit, and enough CTFs to make 'one more flag' a personality trait.",
+    "When I'm not breaking things on purpose, I'm building them. Usually at 1am. Usually because the tool I needed didn't exist yet, so I made it."
   ],
   projects: [
     {
-      name: "VulnVeeran — Windows Vulnerability Scanner",
-      desc: "Python-based scanner that automates Nmap port scanning, OS fingerprinting, and NVD API CVE lookups to flag confirmed vulnerabilities across 48 critical MS Security Bulletins (e.g. MS17-010/EternalBlue, MS08-067). Build-number validation against affected version ranges cuts false positives, with passive SMB dialect detection.",
+      name: "VulnVeeran — a vulnerability scanner with a filter",
+      desc: "I got tired of scanners crying wolf — flooding reports with CVEs that didn't even apply to the build actually installed. So VulnVeeran does the unglamorous part properly: Nmap maps the network, fingerprints the OS, then cross-checks against 48 critical Microsoft bulletins (EternalBlue included) — but only flags a CVE if the installed build number genuinely falls in the vulnerable range. Less noise. More 'oh, that's actually a problem.'",
       tech: "Python · Nmap · NVD API · SMB protocol analysis",
       link: "https://github.com/Bala-5657"
     },
     {
-      name: "HealthCare ChatBot",
-      desc: "AI-powered chatbot offering basic medical guidance through a conversational interface, with predictive health support and a REST API backend.",
-      tech: "Python · Django · REST Framework · NLP APIs · HTML/CSS/JS",
+      name: "A healthcare chatbot that doesn't pretend to be a doctor",
+      desc: "Started as a college assignment, turned into something I actually wanted to ship. Django backend, an NLP layer that reads symptoms instead of keywords, and a conversational front-end that nudges people toward the right next step — without ever pretending it has a medical degree.",
+      tech: "Python · Django · REST Framework · NLP · HTML/CSS/JS",
       link: "https://github.com/Bala-5657"
     }
   ],
-  skills: [
+  stack: [
     { name: "Network Security / TCP-IP", level: 80 },
     { name: "Nmap / Wireshark", level: 85 },
     { name: "Burp Suite", level: 80 },
     { name: "Metasploit", level: 75 },
-    { name: "Vulnerability Scanning (Nessus/OpenVAS)", level: 75 },
+    { name: "Vulnerability Scanning", level: 75 },
     { name: "Kali Linux / Hardening", level: 80 },
     { name: "Python", level: 85 },
     { name: "Bash Scripting", level: 75 },
     { name: "JavaScript / HTML / CSS", level: 65 },
     { name: "Git / GitHub", level: 75 }
   ],
-  experience: [
+  journey: [
     {
-      role: "Cyber Security Researcher",
+      role: "Cybersecurity Researcher",
       org: "Necurity Solutions",
       period: "Dec 2025 – Present",
-      points: [
-        "Monitor network systems, troubleshoot connectivity issues, and help maintain secure network configurations.",
-        "Manage access controls, firewall rules, and system configurations for security and performance.",
-        "Perform VAPT activities — identifying vulnerabilities, validating findings, and documenting remediation steps."
-      ]
+      story: "These days I find the things clients hope nobody finds — open firewall rules, access that should've been revoked months ago, web apps that trust input a little too much. I run VAPT engagements start to finish, then write reports people actually act on instead of shelve."
     },
     {
       role: "Junior Associate",
-      org: "Tamil Nadu State Council for Higher Education (TANSCHE)",
+      org: "TANSCHE",
       period: "Jul 2025 – Sep 2025",
-      points: [
-        "Co-developed performance assessment dashboards for 571+ Anna University-affiliated colleges across frontend and backend.",
-        "Assisted in designing and testing a Ph.D. Scholars Survey and institutional ranking system, improving data accuracy by 20%."
-      ]
+      story: "Helped build performance dashboards tracking 571+ Anna University colleges, full stack. Also designed a Ph.D. Scholars survey system and a ranking engine that pushed data accuracy up 20% — proof that 'government tech project' doesn't have to mean spreadsheets and duct tape."
     },
     {
       role: "Cybersecurity Intern",
       org: "Palo Alto Networks (Remote)",
       period: "Apr 2024 – Jun 2024",
-      points: [
-        "Gained hands-on exposure to SOC workflows by analyzing 100+ security alerts for real-world threat detection.",
-        "Completed labs and coursework aligned with PCCET, covering network and cloud security fundamentals."
-      ]
+      story: "Sat inside a simulated SOC and triaged 100+ real-style security alerts. Learned the most useful skill in security fast: telling the 95% noise apart from the 5% that actually matters."
     },
     {
       role: "Intern",
       org: "Cyber Crime Wing, Chennai",
       period: "Jan 2024 – Feb 2024",
-      points: [
-        "Collaborated on a web-based platform featuring 10+ OSINT tools to support cybercrime investigations and digital forensics."
-      ]
+      story: "Helped build a 10-tool OSINT platform used by actual investigators on actual cybercrime cases. No sandbox, no 'pretend this matters' — real cases, real stakes."
     }
   ],
   certifications: [
-    "Certified Penetration Tester (CPT) — RedTeam Hacker Academy",
-    "Cyber Security and Ethical Hacking — Coincent",
-    "Google Cloud Computing Foundations — NPTEL"
+    { name: "Certified Penetration Tester (CPT)", issuer: "RedTeam Hacker Academy" },
+    { name: "Cyber Security & Ethical Hacking", issuer: "Coincent" },
+    { name: "Google Cloud Computing Foundations", issuer: "NPTEL" }
   ],
   education: {
-    degree: "B.Tech, Computer Science & Engineering",
+    degree: "B.Tech — Computer Science & Engineering",
     school: "SRM Institute of Science and Technology, Chennai",
     period: "2021 – 2025",
     detail: "CGPA: 8.13 / 10"
@@ -344,172 +265,699 @@ const DATA = {
   contact: {
     email: "mrbalavigneshis@gmail.com",
     github: "https://github.com/Bala-5657",
-    linkedin: "https://linkedin.com/in/balavignesh-sridhar"
+    linkedin: "https://www.linkedin.com/in/balavignesh-sridhar/"
   }
 };
-/* ================================================== */
 
+/* ── SCROLL FIX ── */
+function scrollBottom(){
+  setTimeout(()=>{ window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }, 60);
+}
+
+/* ── BOOT ── */
+const bootLines = [
+  { html:"<span class='dim'>Initializing secure shell...</span>", delay:0 },
+  { html:"<span class='dim'>Loading kernel modules... <span class='accent'>OK</span></span>", delay:300 },
+  { html:"<span class='dim'>Mounting filesystem... <span class='accent'>OK</span></span>", delay:550 },
+  { html:"<span class='dim'>Starting network services... <span class='accent'>OK</span></span>", delay:800 },
+  { html:"<span class='err'>[WARNING]</span> <span class='dim'>Unidentified visitor detected. Logging out of habit, not malice.</span>", delay:1100 },
+  { html:"<span class='dim'>Establishing encrypted tunnel... <span class='accent'>OK</span></span>", delay:1450 },
+  { html:"<span class='bright'>System ready. BALA-PORTFOLIO v3.0</span>", delay:1800 },
+  { html:"", delay:2100 },
+  { html:"<span class='dim'>Type <span class='accent'>help</span> for the map — or just start typing. Half the fun is finding things.</span>", delay:2200 },
+  { html:"<span class='dim'>(There's a button glowing bottom-right. It won't bite.)</span>", delay:2450 },
+];
+
+const bootEl = document.getElementById('boot-sequence');
+const inputArea = document.getElementById('input-area');
+
+bootLines.forEach(({html, delay}) => {
+  setTimeout(() => {
+    const p = document.createElement('p');
+    p.className = 'line';
+    p.innerHTML = html;
+    p.style.animation = 'fadeIn 0.25s ease';
+    bootEl.appendChild(p);
+  }, delay);
+});
+setTimeout(() => { inputArea.style.display='flex'; document.getElementById('cmd').focus(); scrollBottom(); }, 2700);
+
+/* ── UPTIME ── */
+const _t0 = Date.now();
+setInterval(() => {
+  const s = Math.floor((Date.now()-_t0)/1000);
+  const mm = String(Math.floor(s/60)).padStart(2,'0'), ss = String(s%60).padStart(2,'0');
+  const el = document.getElementById('uptime');
+  if(el) el.textContent = `uptime ${mm}:${ss}`;
+}, 1000);
+
+/* ── CURSOR ── */
+const cmdInput = document.getElementById('cmd');
+const fakeCursor = document.getElementById('fakeCursor');
+const measureSpan = document.createElement('span');
+measureSpan.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font-family:JetBrains Mono,monospace;font-size:14px;';
+document.body.appendChild(measureSpan);
+function updateCursor(){ measureSpan.textContent = cmdInput.value.slice(0, cmdInput.selectionStart ?? cmdInput.value.length); fakeCursor.style.left = measureSpan.offsetWidth + 'px'; }
+cmdInput.addEventListener('input', updateCursor);
+cmdInput.addEventListener('keyup', updateCursor);
+cmdInput.addEventListener('click', updateCursor);
+cmdInput.addEventListener('blur', () => fakeCursor.style.display='none');
+cmdInput.addEventListener('focus', () => { fakeCursor.style.display='inline-block'; updateCursor(); });
+updateCursor();
+
+/* ── OUTPUT HELPERS ── */
 const output = document.getElementById('output');
-const input = document.getElementById('cmd');
-
 function printLine(html, cls){
   const p = document.createElement('p');
-  p.className = 'line' + (cls ? ' ' + cls : '');
+  p.className = 'line'+(cls?' '+cls:'');
   p.innerHTML = html;
   output.appendChild(p);
+  return p;
+}
+function printRaw(node){ output.appendChild(node); return node; }
+function divider(label){
+  const pad = label ? '─'.repeat(Math.max(0,36-label.length)) : '─'.repeat(44);
+  const html = label
+    ? `<span class="accent">┌─[</span><span class="bright"> ${label} </span><span class="accent">]</span><span class="dim">${pad}</span>`
+    : `<span class="dim">${pad}</span>`;
+  printLine(html);
 }
 
-function printRaw(node){
-  output.appendChild(node);
-}
+/* ── MATRIX REVEAL ── */
+const MATRIX_CHARS = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF$#@!%^&*<>';
+const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function divider(){
-  printLine('<span class="dim">' + '─'.repeat(40) + '</span>');
-}
+function matrixReveal(container, done){
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  let n;
+  while((n = walker.nextNode())) if(n.nodeValue.trim()) nodes.push(n);
+  if(!nodes.length){ done && done(); return; }
 
-const commands = {
-  help(){
-    printLine('<span class="accent">Available commands:</span>');
-    const list = [
-      ['about', 'who I am'],
-      ['experience', 'work history'],
-      ['projects', 'selected work'],
-      ['skills', 'tech & security toolset'],
-      ['certifications', 'certs & courses'],
-      ['education', 'academic background'],
-      ['contact', 'how to reach me'],
-      ['whoami', 'quick identity check'],
-      ['clear', 'clear the screen'],
-    ];
-    list.forEach(([c,d]) => {
-      printLine('  <span class="bright">' + c.padEnd(10,' ') + '</span><span class="dim">' + d + '</span>');
-    });
-  },
+  const spans = [];
+  nodes.forEach(node => {
+    const text = node.nodeValue;
+    const frag = document.createDocumentFragment();
+    for(const ch of text){
+      if(ch === ' ' || ch === '\n' || ch === '\t'){ frag.appendChild(document.createTextNode(ch)); continue; }
+      const span = document.createElement('span');
+      span.className = 'mx-pending';
+      span.textContent = REDUCE_MOTION ? ch : MATRIX_CHARS[Math.floor(Math.random()*MATRIX_CHARS.length)];
+      frag.appendChild(span);
+      spans.push({ span, final: ch, revealed: false, delay: 0 });
+    }
+    node.parentNode.replaceChild(frag, node);
+  });
 
-  about(){
-    divider();
-    printLine('<span class="section-title">~/about</span>');
-    printLine('<span class="bright">' + DATA.name + '</span>  <span class="dim">— ' + DATA.role + '</span>');
-    printLine('<span class="dim">' + DATA.location + '</span>');
-    printLine('');
-    DATA.about.forEach(line => printLine(line));
-  },
-
-  projects(){
-    divider();
-    printLine('<span class="section-title">~/projects</span>');
-    DATA.projects.forEach(p => {
-      const div = document.createElement('div');
-      div.className = 'proj';
-      div.innerHTML =
-        '<div class="proj-name">' + p.name + '</div>' +
-        '<div>' + p.desc + '</div>' +
-        '<div class="proj-tech">' + p.tech + '</div>' +
-        '<div><a href="' + p.link + '" target="_blank" rel="noopener noreferrer">' + p.link + '</a></div>';
-      printRaw(div);
-    });
-  },
-
-  skills(){
-    divider();
-    printLine('<span class="section-title">~/skills</span>');
-    const grid = document.createElement('div');
-    grid.className = 'skill-grid';
-    DATA.skills.forEach(s => {
-      const wrap = document.createElement('div');
-      wrap.innerHTML =
-        '<div class="skill-row"><span>' + s.name + '</span><span class="dim">' + s.level + '%</span></div>' +
-        '<div class="skill-bar"><span style="width:' + s.level + '%"></span></div>';
-      grid.appendChild(wrap);
-    });
-    printRaw(grid);
-  },
-
-  experience(){
-    divider();
-    printLine('<span class="section-title">~/experience</span>');
-    DATA.experience.forEach(e => {
-      const div = document.createElement('div');
-      div.className = 'proj';
-      div.innerHTML =
-        '<div class="proj-name">' + e.role + ' <span class="dim">@ ' + e.org + '</span></div>' +
-        '<div class="proj-tech">' + e.period + '</div>' +
-        '<ul style="margin:6px 0 0 0; padding-left:18px;">' +
-          e.points.map(pt => '<li style="margin-bottom:4px;">' + pt + '</li>').join('') +
-        '</ul>';
-      printRaw(div);
-    });
-  },
-
-  certifications(){
-    divider();
-    printLine('<span class="section-title">~/certifications</span>');
-    DATA.certifications.forEach(c => {
-      printLine('  <span class="bright">✓</span> ' + c);
-    });
-  },
-
-  education(){
-    divider();
-    printLine('<span class="section-title">~/education</span>');
-    printLine('<span class="bright">' + DATA.education.degree + '</span>');
-    printLine(DATA.education.school + ' <span class="dim">(' + DATA.education.period + ')</span>');
-    printLine('<span class="dim">' + DATA.education.detail + '</span>');
-  },
-
-  contact(){
-    divider();
-    printLine('<span class="section-title">~/contact</span>');
-    printLine('email     <a href="mailto:' + DATA.contact.email + '">' + DATA.contact.email + '</a>');
-    printLine('github    <a href="' + DATA.contact.github + '" target="_blank" rel="noopener noreferrer">' + DATA.contact.github + '</a>');
-    printLine('linkedin  <a href="' + DATA.contact.linkedin + '" target="_blank" rel="noopener noreferrer">' + DATA.contact.linkedin + '</a>');
-  },
-
-  whoami(){
-    printLine('<span class="bright">' + DATA.name.toLowerCase().replace(/\s+/g,'_') + '</span> <span class="dim">(access level: visitor)</span>');
-  },
-
-  clear(){
-    output.innerHTML = '';
-  },
-
-  sudo(){
-    printLine('<span class="err">Permission denied: nice try though.</span>');
+  if(REDUCE_MOTION){
+    spans.forEach(s=>{ s.span.textContent = s.final; s.span.className='mx-revealed'; });
+    done && done(); scrollBottom();
+    return;
   }
+
+  const window_ms = Math.min(1400, Math.max(450, spans.length*4));
+  spans.forEach((s,i) => { s.delay = (i/spans.length)*window_ms + (Math.random()*60-30); });
+
+  const t0 = performance.now();
+  let lastSizzle = 0;
+  function frame(now){
+    const elapsed = now - t0;
+    const doSizzle = (now - lastSizzle) > 45;
+    if(doSizzle) lastSizzle = now;
+    let pending = false;
+    spans.forEach(s=>{
+      if(s.revealed) return;
+      if(elapsed >= s.delay){
+        s.span.textContent = s.final;
+        s.span.className = 'mx-revealed';
+        s.revealed = true;
+      } else {
+        pending = true;
+        if(doSizzle) s.span.textContent = MATRIX_CHARS[Math.floor(Math.random()*MATRIX_CHARS.length)];
+      }
+    });
+    if(pending){ requestAnimationFrame(frame); if(doSizzle) scrollBottom(); }
+    else { scrollBottom(); done && done(); }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ── MATRIX RAIN EASTER EGG ── */
+function triggerMatrixRain(duration, done){
+  if(REDUCE_MOTION){ done && done(); return; }
+  const canvas = document.createElement('canvas');
+  canvas.className = 'matrix-rain';
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  function size(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+  size();
+  const fontSize = 14;
+  const cols = Math.floor(canvas.width / fontSize);
+  const drops = new Array(cols).fill(0).map(()=>Math.random()*-40);
+  requestAnimationFrame(()=>{ canvas.style.opacity = '0.9'; });
+
+  let running = true;
+  function draw(){
+    if(!running) return;
+    ctx.fillStyle = 'rgba(10,13,10,0.18)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#33ff33';
+    ctx.font = fontSize+'px JetBrains Mono, monospace';
+    drops.forEach((y,i)=>{
+      const ch = MATRIX_CHARS[Math.floor(Math.random()*MATRIX_CHARS.length)];
+      ctx.fillText(ch, i*fontSize, y*fontSize);
+      drops[i] = (y*fontSize > canvas.height && Math.random()>0.975) ? 0 : y+1;
+    });
+    setTimeout(()=> requestAnimationFrame(draw), 45);
+  }
+  draw();
+
+  setTimeout(()=>{
+    canvas.style.opacity = '0';
+    setTimeout(()=>{ running=false; canvas.remove(); done && done(); }, 400);
+  }, duration);
+}
+
+
+/* ── COMMANDS ── */
+function renderHelp(c){
+  divider('help');
+  const list=[
+    ['about','who I am, roughly'],
+    ['build','things I\'ve shipped'],
+    ['journey','where I\'ve worked'],
+    ['stack','tools I actually use'],
+    ['connect','the fastest way to reach me'],
+    ['message','send a note from right here'],
+    ['clear','wipe the screen'],
+  ];
+  list.forEach(([cmd,desc])=>{
+    const p=document.createElement('p');
+    p.className='line';
+    p.innerHTML=`  <span class="bright">${cmd.padEnd(14,' ')}</span><span class="dim">${desc}</span>`;
+    c.appendChild(p);
+  });
+  const teaser=document.createElement('p'); teaser.className='line dim';
+  teaser.style.marginTop='8px';
+  teaser.innerHTML=`there are hidden commands. some leave breadcrumbs. <span class="accent">whoami</span> is a good place to start.`;
+  c.appendChild(teaser);
+}
+
+function renderAbout(c){
+  divider('about');
+  const header=document.createElement('p'); header.className='line';
+  header.innerHTML=`<span class="bright">${DATA.name}</span>  <span class="accent">▸</span> <span class="dim">${DATA.role}</span>`;
+  c.appendChild(header);
+  const loc=document.createElement('p'); loc.className='line dim';
+  loc.innerHTML=`📍 ${DATA.location}`;
+  c.appendChild(loc);
+  const gap=document.createElement('p'); gap.className='line'; gap.innerHTML=''; c.appendChild(gap);
+  DATA.about.forEach(line=>{ const p=document.createElement('p'); p.className='line'; p.textContent=line; c.appendChild(p); });
+  const nudge=document.createElement('p'); nudge.className='line dim'; nudge.style.marginTop='8px';
+  nudge.innerHTML=`If any of this sounds like your kind of problem — <span class="accent">connect</span>, let's talk.`;
+  c.appendChild(nudge);
+}
+
+function renderBuild(c){
+  divider('build');
+  const intro=document.createElement('p'); intro.className='line dim';
+  intro.textContent="The stuff I built because it needed to exist, or because I couldn't help myself.";
+  c.appendChild(intro);
+  DATA.projects.forEach((p,i)=>{
+    const div=document.createElement('div'); div.className='proj';
+    div.innerHTML=`<div class="proj-name"><span class="accent">[${i+1}]</span> ${p.name}</div>
+<div style="margin:6px 0;">${p.desc}</div>
+<div class="proj-tech">🔧 ${p.tech}</div>
+<div style="margin-top:4px;"><span class="dim">repo → </span><a href="${p.link}" target="_blank" rel="noopener noreferrer">${p.link}</a></div>`;
+    c.appendChild(div);
+  });
+  const nudge=document.createElement('p'); nudge.className='line dim';
+  nudge.innerHTML=`Got something similar in mind? <span class="accent">connect</span> — I like building things with people too.`;
+  c.appendChild(nudge);
+}
+
+function renderStack(c){
+  divider('stack');
+  const intro=document.createElement('p'); intro.className='line dim';
+  intro.textContent="The tools I reach for most. Percentages are vibes-based, not ISO certified.";
+  c.appendChild(intro);
+  const grid=document.createElement('div'); grid.className='skill-grid';
+  DATA.stack.forEach(s=>{
+    const wrap=document.createElement('div');
+    const id='bar-'+Math.random().toString(36).slice(2);
+    wrap.innerHTML=`<div class="skill-row"><span>${s.name}</span><span class="dim">${s.level}%</span></div><div class="skill-bar"><span id="${id}" style="width:0%"></span></div>`;
+    grid.appendChild(wrap);
+    setTimeout(()=>{ const el=document.getElementById(id); if(el) el.style.width=s.level+'%'; },400);
+  });
+  c.appendChild(grid);
+}
+
+function renderJourney(c){
+  divider('journey');
+  DATA.journey.forEach(e=>{
+    const div=document.createElement('div'); div.className='proj';
+    div.innerHTML=`<div class="proj-name">${e.role} <span class="dim">@ ${e.org}</span></div>
+<div class="proj-tech accent">${e.period}</div>
+<div style="margin-top:6px;">${e.story}</div>`;
+    c.appendChild(div);
+  });
+}
+
+function renderCredentials(c){
+  divider('credentials');
+  const intro=document.createElement('p'); intro.className='line dim';
+  intro.textContent="The official paperwork, since someone always asks:";
+  c.appendChild(intro);
+  const lines=[
+    `<span class="bright">${DATA.education.degree}</span>`,
+    `${DATA.education.school} <span class="dim">(${DATA.education.period})</span>`,
+    `<span class="accent">${DATA.education.detail}</span>`,
+  ];
+  lines.forEach(html=>{ const p=document.createElement('p'); p.className='line'; p.innerHTML=html; c.appendChild(p); });
+  const gap=document.createElement('p'); gap.className='line'; gap.innerHTML=''; c.appendChild(gap);
+  const cHead=document.createElement('p'); cHead.className='line dim'; cHead.textContent='Certifications:'; c.appendChild(cHead);
+  DATA.certifications.forEach(cert=>{
+    const p=document.createElement('p'); p.className='line';
+    p.innerHTML=`  <span class="accent">✓</span> <span class="bright">${cert.name}</span> <span class="dim">— ${cert.issuer}</span>`;
+    c.appendChild(p);
+  });
+}
+
+function renderConnect(c){
+  divider('connect');
+  const intro=document.createElement('p'); intro.className='line dim';
+  intro.textContent="I like talking to people who build things, break things, or argue about whether tabs are a security risk (they're not, fight me).";
+  c.appendChild(intro);
+  const flavor=document.createElement('p'); flavor.className='line dim';
+  flavor.innerHTML=`Establishing connection... <span class="accent">OK</span>`;
+  c.appendChild(flavor);
+
+  const card=document.createElement('div'); card.className='connect-card';
+  card.innerHTML=`
+    <div class="connect-title">// let's actually talk</div>
+    <div class="connect-links">
+      <a class="connect-btn" href="https://www.linkedin.com/in/balavignesh-sridhar/" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        LinkedIn
+      </a>
+      <a class="connect-btn" href="https://github.com/Bala-5657" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+        GitHub
+      </a>
+      <a class="connect-btn" href="mailto:${DATA.contact.email}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+        Email
+      </a>
+    </div>
+    <div class="connect-note">Or type <span class="accent">message</span> if you'd rather stay inside the terminal.</div>
+  `;
+  c.appendChild(card);
+}
+
+function renderMessage(c){
+  divider('message');
+  const intro=document.createElement('p'); intro.className='line dim';
+  intro.textContent='No backend, no database, no tracking — this just opens your email app with everything filled in.';
+  c.appendChild(intro);
+
+  const form=document.createElement('div'); form.className='contact-form';
+  form.innerHTML=`
+    <div class="cf-row"><label class="cf-label">your name</label><input class="cf-input" id="cf-name" type="text" placeholder="John Doe"/></div>
+    <div class="cf-row"><label class="cf-label">your email</label><input class="cf-input" id="cf-email" type="email" placeholder="john@example.com"/></div>
+    <div class="cf-row"><label class="cf-label">message</label><textarea class="cf-textarea" id="cf-msg" placeholder="Write your message here..."></textarea></div>
+    <button class="cf-btn" id="cf-send">[ SEND MESSAGE ]</button>
+    <div class="cf-status" id="cf-status"></div>`;
+  c.appendChild(form);
+
+  document.getElementById('cf-send').addEventListener('click',()=>{
+    const name=document.getElementById('cf-name').value.trim();
+    const email=document.getElementById('cf-email').value.trim();
+    const msg=document.getElementById('cf-msg').value.trim();
+    const status=document.getElementById('cf-status');
+    if(!name||!email||!msg){ status.innerHTML="<span class='err'>✗ All fields are required.</span>"; return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ status.innerHTML="<span class='err'>✗ Invalid email.</span>"; return; }
+    const subject=encodeURIComponent('Portfolio Contact from '+name);
+    const body=encodeURIComponent('Name: '+name+'\nEmail: '+email+'\n\n'+msg);
+    window.location.href='mailto:'+DATA.contact.email+'?subject='+subject+'&body='+body;
+    status.innerHTML="<span class='bright'>✓ Opening your email client...</span>";
+    document.getElementById('cf-name').value='';
+    document.getElementById('cf-email').value='';
+    document.getElementById('cf-msg').value='';
+  });
+}
+
+function renderWhoami(c){
+  divider('whoami');
+  const lines=[
+    `<span class="bright">${DATA.name.toLowerCase().replace(/\s+/g,'_')}</span>`,
+    `<span class="dim">role     :</span> ${DATA.role}`,
+    `<span class="dim">location :</span> ${DATA.location}`,
+    `<span class="dim">access   :</span> <span class="accent">visitor</span>`,
+    `<span class="dim">clearance:</span> <span class="err">none. you're a guest. behave.</span>`,
+  ];
+  lines.forEach(html=>{ const p=document.createElement('p'); p.className='line'; p.innerHTML=html; c.appendChild(p); });
+  const hint=document.createElement('p'); hint.className='line dim'; hint.style.marginTop='8px';
+  hint.innerHTML=`curious what else is in here? try <span class="accent">ls -la</span>`;
+  c.appendChild(hint);
+}
+
+function renderLsLa(c){
+  divider('ls -la');
+  const files=[
+    `<span class="dim">drwxr-xr-x</span>  bala  staff   <span class="bright">.</span>`,
+    `<span class="dim">drwxr-xr-x</span>  bala  staff   <span class="dim">..</span>`,
+    `<span class="dim">-rw-------</span>  bala  staff   <span class="accent">.secrets</span>`,
+    `<span class="dim">-rw-r--r--</span>  bala  staff   <span class="bright">.ctf-notes</span>`,
+    `<span class="dim">-rwxr-xr-x</span>  bala  staff   <span class="bright">vulnveeran.py</span>`,
+    `<span class="dim">-rw-r--r--</span>  bala  staff   <span class="dim">.bash_history</span>`,
+    `<span class="dim">-rw-------</span>  bala  staff   <span class="err">.do-not-open</span>`,
+  ];
+  files.forEach(html=>{ const p=document.createElement('p'); p.className='line'; p.innerHTML=html; c.appendChild(p); });
+  const hint=document.createElement('p'); hint.className='line dim'; hint.style.marginTop='8px';
+  hint.innerHTML=`that <span class="accent">.secrets</span> file is just sitting there. <span class="accent">cat .secrets</span>`;
+  c.appendChild(hint);
+}
+
+function renderCatSecrets(c){
+  divider('cat .secrets');
+  const lines=[
+    `I once fixed a production bug by deleting a commented-out line that wasn't even running.`,
+    `I have a folder called "final_final_v3_ACTUAL_FINAL" and I'm not proud of it.`,
+    `My first CTF solve was a base64 decode. I felt like a god for 10 minutes.`,
+    `I've Googled "how to exit vim" more than I'd like to admit. It's been years.`,
+    `The OSINT platform I built for the cybercrime unit? First version had hardcoded creds. In a .py file. Committed to git. For 4 minutes.`,
+  ];
+  lines.forEach(t=>{ const p=document.createElement('p'); p.className='line'; p.textContent='→ '+t; c.appendChild(p); });
+  const hint=document.createElement('p'); hint.className='line dim'; hint.style.marginTop='8px';
+  hint.innerHTML=`want more? check <span class="accent">history</span> — it gets worse.`;
+  c.appendChild(hint);
+}
+
+function renderHistory(c){
+  divider('history');
+  const cmds=[
+    `  495  rm -rf node_modules && npm install   <span class="dim"># the prayer</span>`,
+    `  496  git commit -m "fix"`,
+    `  497  git commit -m "actual fix"`,
+    `  498  git commit -m "ok NOW it's fixed"`,
+    `  499  git commit -m "last one i promise"`,
+    `  500  sudo rm -rf /   <span class="err"># don't ask</span>`,
+    `  501  ping google.com   <span class="dim"># checking if the internet was broken or just me</span>`,
+    `  502  cat /etc/passwd   <span class="dim"># habit</span>`,
+    `  503  cd ..   <span class="dim"># classic</span>`,
+    `  504  cd ..`,
+    `  505  cd ..`,
+    `  506  ls`,
+    `  507  where am i`,
+    `  508  whoami   <span class="dim"># an existential phase</span>`,
+    `  509  curl ifconfig.me   <span class="dim"># yes i know my own ip</span>`,
+    `  510  python3 vulnveeran.py --help   <span class="dim"># my proudest moment</span>`,
+  ];
+  cmds.forEach(html=>{ const p=document.createElement('p'); p.className='line'; p.style.fontStyle='italic'; p.innerHTML=html; c.appendChild(p); });
+  const hint=document.createElement('p'); hint.className='line dim'; hint.style.marginTop='8px';
+  hint.innerHTML=`line 501 is a reflex. try it — <span class="accent">ping</span>`;
+  c.appendChild(hint);
+}
+
+function renderPing(c){
+  divider('ping bala');
+  const p1=document.createElement('p'); p1.className='line';
+  p1.innerHTML=`PING balavignesh.dev (127.0.0.1): 56 data bytes`;
+  c.appendChild(p1);
+  const packets=[
+    `64 bytes from bala: icmp_seq=0 ttl=64 time=<span class="bright">12ms</span>`,
+    `64 bytes from bala: icmp_seq=1 ttl=64 time=<span class="bright">9ms</span>`,
+    `64 bytes from bala: icmp_seq=2 ttl=64 time=<span class="err">timeout</span>   <span class="dim"># probably in a CTF</span>`,
+    `64 bytes from bala: icmp_seq=3 ttl=64 time=<span class="bright">11ms</span>`,
+  ];
+  packets.forEach((html,i)=>{
+    setTimeout(()=>{
+      const p=document.createElement('p'); p.className='line'; p.innerHTML=html; c.appendChild(p); scrollBottom();
+    }, i*350);
+  });
+  setTimeout(()=>{
+    const stat=document.createElement('p'); stat.className='line dim'; stat.style.marginTop='4px';
+    stat.innerHTML=`4 packets transmitted, 3 received, <span class="accent">1 lost</span> (he was busy)`;
+    c.appendChild(stat);
+    const hint=document.createElement('p'); hint.className='line dim'; hint.style.marginTop='8px';
+    hint.innerHTML=`real talk though — <span class="accent">connect</span> is faster than ping`;
+    c.appendChild(hint);
+    scrollBottom();
+  }, 4*350+100);
+}
+
+function renderDate(c){
+  divider('date');
+  const now=new Date();
+  const hour=now.getHours();
+  let mood = hour>=0&&hour<5 ? `<span class="err">why are you awake. why am I awake.</span>` :
+             hour>=5&&hour<12 ? `<span class="bright">morning. coffee loading...</span>` :
+             hour>=12&&hour<17 ? `<span class="accent">peak hours. probably in a meeting I could've been an email.</span>` :
+             hour>=17&&hour<21 ? `<span class="bright">evening. CTF time, maybe.</span>` :
+             `<span class="dim">late night. this is when the real work happens.</span>`;
+  const lines=[
+    `<span class="dim">local  :</span> <span class="bright">${now.toLocaleString()}</span>`,
+    `<span class="dim">utc    :</span> <span class="dim">${now.toUTCString()}</span>`,
+    `<span class="dim">mood   :</span> ${mood}`,
+  ];
+  lines.forEach(html=>{ const p=document.createElement('p'); p.className='line'; p.innerHTML=html; c.appendChild(p); });
+  const hint=document.createElement('p'); hint.className='line dim'; hint.style.marginTop='8px';
+  hint.innerHTML=`psst — try <span class="accent">fortune</span> for today's wisdom (results may vary)`;
+  c.appendChild(hint);
+}
+
+function renderBanner(c){
+  const pre=document.createElement('pre'); pre.className='ascii';
+  pre.textContent=`
+ ██╗  ██╗███████╗██╗     ██╗      ██████╗
+ ██║  ██║██╔════╝██║     ██║     ██╔═══██╗
+ ███████║█████╗  ██║     ██║     ██║   ██║
+ ██╔══██║██╔══╝  ██║     ██║     ██║   ██║
+ ██║  ██║███████╗███████╗███████╗╚██████╔╝
+ ╚═╝  ╚═╝╚══════╝╚══════╝╚══════╝ ╚═════╝
+  `;
+  c.appendChild(pre);
+  const p=document.createElement('p'); p.className='line';
+  p.innerHTML=`<span class="bright">BALA-PORTFOLIO v3.0</span> · <span class="dim">Cybersecurity Researcher & Builder</span>`;
+  c.appendChild(p);
+}
+
+function renderSudo(c){
+  const seq=[
+    { delay:0,    html:`<span class="dim">[sudo] password for visitor: </span><span class="accent">********</span>` },
+    { delay:900,  html:`<span class="err">Access denied.</span>` },
+    { delay:1400, html:`<span class="err">⚠ SECURITY EVENT LOGGED ⚠</span>` },
+    { delay:2200, html:`<span class="dim">timestamp  : </span><span class="bright">${new Date().toISOString()}</span>` },
+    { delay:2500, html:`<span class="dim">event      : </span>privilege escalation attempt via <span class="accent">sudo su</span>` },
+    { delay:2800, html:`<span class="dim">user-agent : </span><span class="accent">${navigator.userAgent.slice(0,60)}...</span>` },
+    { delay:3100, html:`<span class="dim">referrer   : </span>${document.referrer || 'direct'}` },
+    { delay:3400, html:`<span class="dim">screen     : </span>${screen.width}x${screen.height} @ ${window.devicePixelRatio}x` },
+    { delay:3700, html:`<span class="dim">status     : </span><span class="err">incident recorded. notified. probably.</span>` },
+    { delay:4400, html:`` },
+    { delay:4500, html:`<span class="bright">"Identity theft is not a joke, Jim.</span>` },
+    { delay:5200, html:`<span class="bright"> Millions of families suffer every year!"</span>` },
+    { delay:6000, html:`<span class="dim">                                    — Dwight K. Schrute, Assistant (to the) Regional Manager</span>` },
+    { delay:6900, html:`` },
+    { delay:7000, html:`<span class="dim">...but I'll let you go this time. Don't make it a habit.</span>` },
+    { delay:7700, html:`<span class="dim">Curious type? try </span><span class="accent">whoami</span>` },
+  ];
+  seq.forEach(({delay,html})=>{
+    setTimeout(()=>{ const p=document.createElement('p'); p.className='line'; p.innerHTML=html; c.appendChild(p); scrollBottom(); }, delay);
+  });
+}
+
+function renderCoffee(c){
+  divider('coffee');
+  const lines=[
+    `<span class="bright">☕ Brewing status:</span> <span class="accent">always</span>`,
+    `Running on filter coffee, not espresso. This is Chennai — we have standards.`,
+    `Cold brew? Nah. Instant? Disrespectful. French press? We're not in a café, calm down.`,
+  ];
+  lines.forEach(html=>{ const p=document.createElement('p'); p.className='line'; p.innerHTML=html; c.appendChild(p); });
+  const hint=document.createElement('p'); hint.className='line dim'; hint.style.marginTop='8px';
+  hint.innerHTML=`speaking of time — <span class="accent">date</span> to check what hour this coffee is fueling`;
+  c.appendChild(hint);
+}
+
+const FORTUNES = [
+  `"The quieter you become, the more you can hear." — except in security. loud alerts mean you're paying attention.`,
+  `Today's forecast: 70% chance of finding a misconfiguration nobody wanted to find, 30% chance of coffee going cold mid-scan.`,
+  `Pro tip: if you name a variable 'data2', you've already lost. (I have a variable named 'data2'.)`,
+  `You will not fix it in one commit. This is not a threat. This is a prophecy.`,
+  `The CVE will be rated Critical. The patch will ship on a Friday. The on-call engineer will be you.`,
+  `nmap says the port is open. you don't know why it's open. nobody knows why it's open. it's been open since 2019.`,
+];
+function renderFortune(c){
+  divider('fortune');
+  const p=document.createElement('p'); p.className='line';
+  p.textContent = FORTUNES[Math.floor(Math.random()*FORTUNES.length)];
+  c.appendChild(p);
+  const hint=document.createElement('p'); hint.className='line dim'; hint.style.marginTop='8px';
+  hint.innerHTML=`run again for a different one. or try <span class="accent">matrix</span> if you want drama instead.`;
+  c.appendChild(hint);
+}
+
+function renderMatrixEgg(c){
+  divider('matrix');
+  const p=document.createElement('p'); p.className='line';
+  p.textContent="initiating rain sequence... (this is just for the aesthetic, I'm not hacking anything)";
+  c.appendChild(p);
+  triggerMatrixRain(2800, ()=>{
+    const wrap=document.createElement('div');
+    const p2=document.createElement('p'); p2.className='line bright';
+    p2.textContent="you took the green pill apparently. there is no spoon. there is, however, a connect command.";
+    wrap.appendChild(p2);
+    const hint=document.createElement('p'); hint.className='line dim'; hint.style.marginTop='6px';
+    hint.innerHTML=`if you found this, you probably also want to check <span class="accent">cat .do-not-open</span>`;
+    wrap.appendChild(hint);
+    output.appendChild(wrap);
+    matrixReveal(wrap, ()=>scrollBottom());
+  });
+}
+
+function renderDoNotOpen(c){
+  divider('cat .do-not-open');
+  setTimeout(()=>{ const p=document.createElement('p'); p.className='line dim'; p.textContent='I said do not open this.'; c.appendChild(p); scrollBottom(); }, 300);
+  setTimeout(()=>{ const p=document.createElement('p'); p.className='line dim'; p.textContent='...'; c.appendChild(p); scrollBottom(); }, 900);
+  setTimeout(()=>{ const p=document.createElement('p'); p.className='line dim'; p.textContent='okay fine. here:'; c.appendChild(p); scrollBottom(); }, 1500);
+  setTimeout(()=>{
+    const lines=[
+      `<span class="bright">things I actually believe:</span>`,
+      `→ security isn't about tools, it's about thinking like the person who wants in`,
+      `→ the best pentest report is one the client actually reads`,
+      `→ if you automate it, document it. future-you will thank present-you`,
+      `→ every CTF flag is just a reminder that someone already found this path before you`,
+      `→ filter coffee &gt; everything`,
+    ];
+    lines.forEach(html=>{ const p=document.createElement('p'); p.className='line'; p.innerHTML=html; c.appendChild(p); });
+    const hint=document.createElement('p'); hint.className='line dim'; hint.style.marginTop='8px';
+    hint.innerHTML=`you've explored enough. time to actually <span class="accent">connect</span>?`;
+    c.appendChild(hint);
+    scrollBottom();
+  }, 2000);
+}
+
+const commandMap = {
+  help: renderHelp,
+  about: renderAbout,
+  build: renderBuild,
+  stack: renderStack,
+  journey: renderJourney,
+  connect: renderConnect,
+  message: renderMessage,
+  whoami: renderWhoami,
+  date: renderDate,
+  banner: renderBanner,
+  'sudo su': renderSudo,
+  credentials: renderCredentials,
+  coffee: renderCoffee,
+  fortune: renderFortune,
+  matrix: renderMatrixEgg,
+  'ls -la': renderLsLa,
+  'ls': renderLsLa,
+  'cat .secrets': renderCatSecrets,
+  'cat .do-not-open': renderDoNotOpen,
+  history: renderHistory,
+  ping: renderPing,
 };
+
+const ALIASES = {
+  projects:'build', experience:'journey', skills:'stack',
+  certifications:'credentials', education:'credentials', work:'journey', exp:'journey',
+};
+
+/* ── RUNNER ── */
+const history = []; let histIdx = -1;
 
 function runCommand(raw){
   const cmd = raw.trim().toLowerCase();
-  if(cmd === '') return;
+  if(!cmd) return;
+  history.unshift(raw); histIdx = -1;
 
-  printLine('<span class="dim">bala@security:~$</span> ' + escapeHtml(raw));
+  const echo = document.createElement('p');
+  echo.className = 'line';
+  echo.innerHTML = `<span class="dim">bala@security:~$</span> ${escapeHtml(raw)}`;
+  output.appendChild(echo);
 
-  if(Object.prototype.hasOwnProperty.call(commands, cmd) && typeof commands[cmd] === 'function'){
-    commands[cmd]();
-  } else if (cmd.startsWith('sudo')) {
-    commands.sudo();
-  } else {
-    printLine('<span class="err">command not found: ' + escapeHtml(cmd) + '</span> <span class="dim">— type \'help\' for a list</span>');
+  if(cmd === 'clear'){
+    // matrix wipe: scramble all text then clear
+    const allLines = output.querySelectorAll('.line, .proj, .skill-grid, .connect-card, .contact-form');
+    const textNodes = [];
+    const walker = document.createTreeWalker(output, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while((n = walker.nextNode())) if(n.nodeValue.trim()) textNodes.push(n);
+    // replace text with matrix chars rapidly
+    const MX = 'アイウエオカキクケコ0123456789ABCDEF$#@!%^&*<>';
+    let iterations = 0;
+    const scramble = setInterval(()=>{
+      textNodes.forEach(tn=>{ tn.nodeValue = Array.from({length:tn.nodeValue.length},()=>MX[Math.floor(Math.random()*MX.length)]).join(''); });
+      iterations++;
+      if(iterations > 8){ clearInterval(scramble); output.innerHTML=''; scrollBottom(); }
+    }, 60);
+    return;
   }
 
-  output.scrollIntoView({ block:'end', behavior:'smooth' });
+  const resolved = ALIASES[cmd] || cmd;
+  const container = document.createElement('div');
+  output.appendChild(container);
+
+  if(Object.prototype.hasOwnProperty.call(commandMap, resolved)){
+    commandMap[resolved](container);
+    matrixReveal(container, ()=>scrollBottom());
+  } else if(cmd.startsWith('sudo')){
+    renderSudo(container);
+    matrixReveal(container, ()=>scrollBottom());
+  } else if(cmd === 'cat' || cmd === 'cat .bash_history' || cmd === 'cat .ctf-notes'){
+    const p=document.createElement('p'); p.className='line dim';
+    p.innerHTML=`<span class="err">permission denied</span> — some files you have to earn. try <span class="accent">ls -la</span> first.`;
+    container.appendChild(p);
+    matrixReveal(container, ()=>scrollBottom());
+  } else {
+    const variants = [
+      c=>`<span class="err">command not found:</span> ${c} <span class="dim">— try 'help', or honestly, just guess. Some commands aren't listed.</span>`,
+      c=>`<span class="err">404:</span> '${c}' isn't a thing here. Yet. <span class="dim">(type 'help' for the safe option)</span>`,
+      c=>`<span class="dim">Hmm, '${c}' rings no bells. This terminal has secrets though — keep poking.</span>`,
+    ];
+    const p=document.createElement('p'); p.className='line';
+    p.innerHTML=variants[Math.floor(Math.random()*variants.length)](escapeHtml(cmd));
+    container.appendChild(p);
+    matrixReveal(container, ()=>scrollBottom());
+  }
+
+  const gap=document.createElement('p'); gap.className='line'; gap.innerHTML=''; output.appendChild(gap);
 }
 
-function escapeHtml(str){
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
+function escapeHtml(str){ const d=document.createElement('div'); d.textContent=str; return d.innerHTML; }
 
-input.addEventListener('keydown', e => {
-  if(e.key === 'Enter'){
-    const val = input.value;
-    input.value = '';
-    runCommand(val);
+cmdInput.addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ const v=cmdInput.value; cmdInput.value=''; updateCursor(); lastTabValue=''; tabIndex=-1; runCommand(v); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); if(histIdx<history.length-1) histIdx++; cmdInput.value=history[histIdx]||''; updateCursor(); }
+  else if(e.key==='ArrowDown'){ e.preventDefault(); if(histIdx>0) histIdx--; else histIdx=-1; cmdInput.value=histIdx>=0?history[histIdx]:''; updateCursor(); }
+  else if(e.key==='Tab'){
+    e.preventDefault();
+    const val = cmdInput.value.trim().toLowerCase();
+    if(!val) return;
+    if(val !== lastTabValue){
+      const names = Object.keys(commandMap).concat(Object.keys(ALIASES));
+      tabMatches = [...new Set(names)].filter(n=>n.startsWith(val)).sort();
+      tabIndex = -1; lastTabValue = val;
+    }
+    if(tabMatches.length){ tabIndex = (tabIndex+1)%tabMatches.length; cmdInput.value = tabMatches[tabIndex]; updateCursor(); }
   }
 });
+let tabMatches = [], tabIndex = -1, lastTabValue = '';
+cmdInput.addEventListener('input', ()=>{ lastTabValue=''; tabIndex=-1; });
 
-document.addEventListener('click', () => input.focus());
+document.addEventListener('click', e=>{ if(!e.target.closest('.contact-form') && !e.target.closest('.connect-card')) cmdInput.focus(); });
+
+if(!REDUCE_MOTION){
+  setTimeout(()=>{
+    const bubble=document.createElement('div'); bubble.className='fc-bubble';
+    bubble.textContent="Got 30 seconds? Let's connect.";
+    document.body.appendChild(bubble);
+    setTimeout(()=> bubble.remove(), 4700);
+  }, 10000);
+}
 </script>
 </body>
 </html>
