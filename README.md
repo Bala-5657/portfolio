@@ -1,8 +1,7 @@
----
-
 # My Portfolio
 
-Hi, I’m Balavignesh. I write code, break things, fix them, and occasionally pretend it was intentional. If you want the full story, type your curiosity here:
+Hi, I’m Balavignesh. I write code, break things, fix them, and occasionally pretend it was intentional. 
+If you want the full story, type your curiosity here:
 [https://bala-5657.github.io/portfolio/](https://bala-5657.github.io/portfolio/)
 
 ---
